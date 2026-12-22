@@ -26,9 +26,16 @@ export type Analysis = {
 
 export type AiMove = { move: number; analysis: Analysis | null; state: GameState };
 
-type Reply = { type: "ready" | "failed" | "answer"; result?: unknown; error?: string };
+type Reply = { type: "progress" | "ready" | "failed" | "answer"; percent?: number; result?: unknown; error?: string };
 
 let python: Promise<Worker> | null = null;
+
+let onProgress: (percent: number) => void = () => {};
+
+/** Report loading progress, 0 to 100, to the page. */
+export function watchLoading(listener: (percent: number) => void) {
+  onProgress = listener;
+}
 
 /** Start Python in the background. Safe to call again: it only starts once. */
 export function startPython(): Promise<Worker> {
@@ -41,8 +48,11 @@ export function startPython(): Promise<Worker> {
       reject(new Error(reason));
     };
     worker.onerror = (event) => fail(event.message || "The Python worker did not load");
-    worker.onmessage = ({ data }: MessageEvent<Reply>) =>
-      data.type === "ready" ? resolve(worker) : fail(data.error ?? "Python did not start");
+    worker.onmessage = ({ data }: MessageEvent<Reply>) => {
+      if (data.type === "progress") onProgress(data.percent ?? 0);
+      else if (data.type === "ready") resolve(worker);
+      else fail(data.error ?? "Python did not start");
+    };
   });
   return python;
 }

@@ -57,6 +57,13 @@ dd { font-weight: 600; }
 .mark-o { stroke: var(--o); }
 @keyframes mark-in { from { opacity: 0; transform: scale(0.8); } }
 
+.loading { display: grid; place-content: center; justify-items: center; gap: 16px; width: 100%; min-height: 100dvh; padding: 24px; text-align: center; }
+.loading-marks { display: flex; gap: 16px; }
+.loading-marks .mark { width: 64px; }
+.loading-bar { width: 240px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.loading-bar div { height: 100%; background: var(--x); transform-origin: left; transition: transform 200ms ease-out; }
+.loading p { color: var(--muted); font-variant-numeric: tabular-nums; }
+
 .error { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 16px; }
 
 .replay { display: flex; gap: 8px; margin-top: 16px; }

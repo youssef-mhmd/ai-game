@@ -11,7 +11,7 @@ type Props = {
   onPlay: (cell: number) => void;
 };
 
-function Mark({ side }: { side: Side }) {
+export function Mark({ side }: { side: Side }) {
   return (
     <svg viewBox="0 0 40 40" className={`mark mark-${side.toLowerCase()}`} aria-hidden>
       {side === "X" ? <path d="M8 8 32 32M32 8 8 32" /> : <circle cx="20" cy="20" r="13" />}

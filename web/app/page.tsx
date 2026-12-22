@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  cellName, emptyGame, fetchMove, fetchState, startPython,
+  cellName, emptyGame, fetchMove, fetchState, startPython, watchLoading,
   type Analysis, type GameState, type Level, type Side, type Size,
 } from "./api";
 import Board from "./Board";
+import Loading from "./Loading";
 
 type Player = "human" | Level;
 const PLAYERS: Player[] = ["human", "random", "easy", "medium", "hard"];
@@ -27,6 +28,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [percent, setPercent] = useState(0);
   const [viewing, setViewing] = useState<number | null>(null); // null = the live position
   const request = useRef<AbortController | null>(null);
 
@@ -72,6 +74,7 @@ export default function Home() {
   useEffect(() => {
     if (ready || failed) return;
     let open = true;
+    watchLoading(setPercent);
     startPython().then(
       () => open && setReady(true),
       () => open && setFailed(true),
@@ -152,11 +155,14 @@ export default function Home() {
     : [];
 
   let status = `${game.to_move} to move`;
-  if (!ready) status = failed ? "Not loaded" : "Loading the game";
-  else if (viewing !== null) status = `Replay, move ${shown}`;
+  if (viewing !== null) status = `Replay, move ${shown}`;
   else if (game.winner) status = `${game.winner} wins`;
   else if (game.is_over) status = "Draw";
   else if (busy && current !== "human") status = `${game.to_move} is thinking`;
+
+  if (!ready) {
+    return <Loading percent={percent} failed={failed} onRetry={() => { setPercent(0); setFailed(false); }} />;
+  }
 
   return (
     <main>
@@ -178,12 +184,12 @@ export default function Home() {
           lastMove={lastMove}
           hint={live ? (hint?.cell ?? null) : null}
           analysis={showScores ? analysis : null}
-          canPlay={ready && humanTurn && !busy && viewing === null}
+          canPlay={humanTurn && !busy && viewing === null}
           onPlay={play}
         />
         {failed && (
           <div className="error" role="alert">
-            <p>The game didn&apos;t load. Check your connection, then try again.</p>
+            <p>The AI stopped unexpectedly.</p>
             <button className="button" onClick={() => setFailed(false)}>Try again</button>
           </div>
         )}
@@ -236,7 +242,7 @@ export default function Home() {
             )}
           </div>
           {!spectating && (
-            <button className="button" disabled={!ready || !humanTurn || busy || viewing !== null} onClick={askHint}>
+            <button className="button" disabled={!humanTurn || busy || viewing !== null} onClick={askHint}>
               {busy && humanTurn ? "Working" : "Hint"}
             </button>
           )}
