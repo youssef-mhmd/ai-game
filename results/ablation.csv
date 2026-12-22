@@ -1,0 +1,11 @@
+board,depth,technique,positions_searched,seconds
+4x4,5,Plain minimax,836246,4.763
+4x4,5,+ alpha-beta,52999,0.238
+4x4,5,+ move ordering,26939,0.144
+4x4,5,+ position memory,16778,0.114
+4x4,5,+ forced moves,14789,0.091
+5x5,4,Plain minimax,676772,4.294
+5x5,4,+ alpha-beta,33250,0.247
+5x5,4,+ move ordering,40585,0.3
+5x5,4,+ position memory,35327,0.263
+5x5,4,+ forced moves,35327,0.279

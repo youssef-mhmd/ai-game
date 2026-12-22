@@ -1,0 +1,13 @@
+board,stronger,weaker,games,wins,draws,losses
+4x4,easy,random,40,30,10,0
+4x4,medium,random,40,33,7,0
+4x4,hard,random,40,40,0,0
+4x4,medium,easy,40,19,19,2
+4x4,hard,easy,40,21,19,0
+4x4,hard,medium,40,7,33,0
+5x5,easy,random,40,31,9,0
+5x5,medium,random,40,34,6,0
+5x5,hard,random,40,38,2,0
+5x5,medium,easy,40,6,31,3
+5x5,hard,easy,40,5,35,0
+5x5,hard,medium,40,0,40,0

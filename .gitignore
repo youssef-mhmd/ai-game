@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+.playwright-mcp/
+
+# course handout, not ours to publish
+ai_project.pdf
