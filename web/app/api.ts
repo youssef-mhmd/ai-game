@@ -41,7 +41,7 @@ export function watchLoading(listener: (percent: number) => void) {
 export function startPython(): Promise<Worker> {
   python ??= new Promise<Worker>((resolve, reject) => {
     const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    const worker = new Worker(`${base}/worker.mjs`, { type: "module" });
+    const worker = new Worker(`${base}/worker.mjs?v=${process.env.NEXT_PUBLIC_WORKER_VERSION}`, { type: "module" });
     const fail = (reason: string) => {
       worker.terminate();
       python = null; // so the next attempt starts fresh

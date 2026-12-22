@@ -29,6 +29,7 @@ export default function Home() {
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [percent, setPercent] = useState(0);
+  const [loadError, setLoadError] = useState("");
   const [viewing, setViewing] = useState<number | null>(null); // null = the live position
   const request = useRef<AbortController | null>(null);
 
@@ -77,7 +78,11 @@ export default function Home() {
     watchLoading(setPercent);
     startPython().then(
       () => open && setReady(true),
-      () => open && setFailed(true),
+      (error: Error) => {
+        if (!open) return;
+        setLoadError(error.message);
+        setFailed(true);
+      },
     );
     return () => {
       open = false;
@@ -161,7 +166,7 @@ export default function Home() {
   else if (busy && current !== "human") status = `${game.to_move} is thinking`;
 
   if (!ready) {
-    return <Loading percent={percent} failed={failed} onRetry={() => { setPercent(0); setFailed(false); }} />;
+    return <Loading percent={percent} error={failed ? loadError : null} onRetry={() => { setPercent(0); setFailed(false); }} />;
   }
 
   return (

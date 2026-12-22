@@ -41,5 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 # copied by scripts/copy-python.mjs
-/public/pyodide/
-/public/python.json
+/public/pyodide-*/
+/public/worker.mjs

@@ -64,6 +64,10 @@ dd { font-weight: 600; }
 .loading-bar div { height: 100%; background: var(--x); transform-origin: left; transition: transform 200ms ease-out; }
 .loading p { color: var(--muted); font-variant-numeric: tabular-nums; }
 
+.loading details { max-width: min(560px, 90vw); color: var(--muted); }
+.loading summary { cursor: pointer; }
+.loading pre { margin-top: 8px; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
 .error { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 16px; }
 
 .replay { display: flex; gap: 8px; margin-top: 16px; }

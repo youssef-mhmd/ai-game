@@ -74,8 +74,8 @@ experiments/  produce everything in results/
 config.py     every tunable number
 ```
 
-`web/scripts/copy-python.mjs` copies the Python files into the site before each build, and
-`web/public/worker.mjs` runs them in a background thread so the page never freezes.
+`web/scripts/copy-python.mjs` bundles the Python files into the site before each build, and
+`web/worker/worker.mjs` runs them in a background thread so the page never freezes.
 
 ## How the AI works
 

@@ -1,5 +1,6 @@
 // Runs the Python game off the main thread, so the page stays responsive.
-import { loadPyodide } from "./pyodide/pyodide.mjs";
+// scripts/copy-python.mjs adds BUNDLE (the Python source) above this line and
+// writes the result to public/worker.mjs.
 
 // Downloading fills the bar to 95%. Starting Python is the rest.
 const DOWNLOAD_SHARE = 95;
@@ -28,13 +29,31 @@ function reportDownloads(totalBytes) {
   };
 }
 
+/**
+ * Rejects if the browser can't download or run Python's main file. Pyodide only
+ * logs that error and then waits forever, so we have to catch it ourselves.
+ */
+function runtimeFailure() {
+  const original = WebAssembly.instantiateStreaming;
+  return new Promise((_, reject) => {
+    WebAssembly.instantiateStreaming = async (...args) => {
+      try {
+        return await original.apply(WebAssembly, args);
+      } catch (error) {
+        reject(error);
+        throw error;
+      }
+    };
+  });
+}
+
 async function start() {
-  const response = await fetch(new URL("./python.json", import.meta.url), { cache: "no-cache" });
-  if (!response.ok) throw new Error(`python.json answered ${response.status}`);
-  const { bytes, sources } = await response.json();
+  const { runtime, bytes, sources } = BUNDLE;
   reportDownloads(bytes);
 
-  const python = await loadPyodide({ indexURL: new URL("./pyodide/", import.meta.url).href });
+  const folderURL = new URL(`./${runtime}/`, import.meta.url).href;
+  const { loadPyodide } = await import(`${folderURL}pyodide.mjs`);
+  const python = await Promise.race([runtimeFailure(), loadPyodide({ indexURL: folderURL })]);
   for (const [path, source] of Object.entries(sources)) {
     const folder = path.split("/").slice(0, -1).join("/");
     if (folder) python.FS.mkdirTree(folder);
@@ -48,7 +67,7 @@ async function start() {
 const ready = start();
 ready.then(
   () => postMessage({ type: "ready" }),
-  (error) => postMessage({ type: "failed", error: String(error) }),
+  (error) => postMessage({ type: "failed", error: error?.message || String(error) }),
 );
 
 onmessage = async ({ data }) => {
